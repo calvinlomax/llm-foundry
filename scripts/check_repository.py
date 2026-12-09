@@ -26,13 +26,13 @@ for path in paths:
         target = target.split('#', 1)[0]
         if target and not (path.parent / target).exists():
             errors.append(f'Broken local link: {path.relative_to(root)} -> {target}')
-for asset in ['metadata/manifest.json', 'sha256-test', 'models/example.gguf', 'build/example', 'benchmarks/runs/example.json']:
+for asset in ['metadata/manifest.json', 'sha256-test', 'models/example.gguf', 'model/example/weights/sha256-test', 'build/example', 'benchmarks/runs/example.json']:
     p = subprocess.run(['git', 'check-ignore', '-q', asset], cwd=root)
     if p.returncode:
         errors.append(f'Local asset is not ignored: {asset}')
 tracked = subprocess.run(['git', 'ls-files', '-z'], cwd=root, capture_output=True, check=True).stdout.decode().split('\0')
 for path in filter(None, tracked):
-    if path.startswith(('metadata/', 'models/', 'build/', 'benchmarks/runs/', 'sha256-')):
+    if path.startswith(('metadata/', 'models/', 'model/', 'build/', 'benchmarks/runs/', 'sha256-')):
         errors.append(f'Local asset is tracked: {path}')
     full = root / path
     if full.is_file() and full.stat().st_size > 1024 * 1024 and not path.startswith('vendor/'):

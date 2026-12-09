@@ -4,8 +4,9 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 export PYTHONUNBUFFERED=1
 # Keep diagnostics artifacts and registry separate from the running application.
-export FOUNDRY_HOME="$PWD/models/diagnostics-registry"
-MODEL="$PWD/sha256-4d2396b16114669389d7555c15a1592aad584750310f648edad5ca8c4eccda17"
+export FOUNDRY_HOME="$PWD/model/diagnostics-registry"
+WEIGHTS="$PWD/model/smollm2/weights"
+MODEL="$WEIGHTS/sha256-4d2396b16114669389d7555c15a1592aad584750310f648edad5ca8c4eccda17"
 BUILD="$PWD/build/diagnostics"
 FOUNDRY="$BUILD/foundry"
 RUN_DIR="$PWD/benchmarks/runs/diagnostics-$(date +%Y%m%d-%H%M%S)-$$"
@@ -25,7 +26,7 @@ git submodule update --init --recursive
 
 step 2 'Verify weights and metadata'
 python3 scripts/verify_assets.py --manifest metadata/manifest.json \
-    --weights-root . --metadata-root metadata
+    --weights-root "$WEIGHTS" --metadata-root metadata
 
 step 3 'Build the diagnostics copy of the CLI, GUI, and tests'
 cmake --preset release -B "$BUILD" -DFOUNDRY_TEST_MODEL="$MODEL"
@@ -36,7 +37,7 @@ ctest --test-dir "$BUILD" --output-on-failure
 
 step 5 'Import and verify the model in the diagnostics registry'
 "$FOUNDRY" import ollama --manifest metadata/manifest.json \
-    --weights-root . --metadata-root metadata --name smollm2
+    --weights-root "$WEIGHTS" --metadata-root metadata --name smollm2 --reference
 
 step 6 'Inspect, plan memory, and tokenize'
 "$FOUNDRY" list --json

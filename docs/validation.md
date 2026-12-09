@@ -1,5 +1,30 @@
 # Development validation evidence
 
+## Model storage migration — 2026-12-09
+
+- Moved the 1,820,414,656-byte SmolLM2 weight file and 815,310,432-byte staged
+  Gemma weight file to `model/<name>/weights/`. SHA-256 hashes matched their
+  original digest names before and after the moves.
+- Updated the local SmolLM2 registry and inspection paths; model resolution works
+  through both `FOUNDRY_HOME=model` and the older `models/registry` compatibility
+  link. The staged Gemma manifest still resolves its weight layer through a link.
+- Rebuilt the release GUI, macOS app bundle, C SDK, and CLI. The release CTest
+  suite passed 11/11 tests, including inference and GUI worker checks using the
+  moved SmolLM2 file. The importer suite covers 13 synthetic cases, including
+  default saved imports, explicit references, promotion to copies, missing-source
+  behavior, legacy records, corrupt saved weights, and concurrent name conflicts.
+- The AddressSanitizer/UndefinedBehaviorSanitizer CPU suite passed 6/6 tests.
+- A repeated full release run timed out in `gui-worker-model` after generating
+  a valid response. The isolated failed-test rerun passed in 14.66 seconds; the
+  cause of the intermittent timeout was not established. No GUI worker or
+  generation implementation was changed by the storage migration.
+- Rebuilt the existing CPU and diagnostics binaries and refreshed the local
+  installation. All 13 importer cases also passed against the installed CLI.
+- Independent verification of the original SmolLM2 manifest and all metadata
+  layers passed using the new default weights directory.
+
+The following evidence describes the earlier development preview.
+
 Executed locally on 2026-09-09 using the environment in [environment.md](environment.md).
 These are development checks on one macOS ARM64 machine, not completion of all
 release gates or evidence of broader platform/architecture support.

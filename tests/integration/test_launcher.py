@@ -18,6 +18,6 @@ with tempfile.TemporaryDirectory(prefix='cinder launcher ') as directory:
     gui.chmod(0o755)
     result = subprocess.run(['/bin/bash', str(launcher)], cwd='/', text=True,
                             capture_output=True, timeout=10, check=True)
-    assert result.stdout.splitlines() == ['GUI launched', str(root), str(root / 'models/registry'), str(root)]
+    assert result.stdout.splitlines() == ['GUI launched', str(root), str(root / 'model'), str(root)]
     assert not result.stderr, result.stderr
 print('Clean launcher and paths containing spaces passed')

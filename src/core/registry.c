@@ -30,6 +30,10 @@ static bool valid_digest(const char *s) {
             return false;
     return true;
 }
+static bool partial_path(const char *path) {
+    const char *filename = strrchr(path, '/');
+    return strstr(filename ? filename + 1 : path, ".partial") != NULL;
+}
 static char *registry_home(void) {
     const char *p = getenv("FOUNDRY_HOME");
     if (p && *p)
@@ -117,7 +121,7 @@ foundry_status foundry_resolve(const char *id, char **out, foundry_error *e) {
     if (!stat(id, &st)) {
         if (!S_ISREG(st.st_mode))
             return fi_error(e, FOUNDRY_INVALID_CONFIG, "Model path is not a regular file");
-        if (strstr(id, ".partial"))
+        if (partial_path(id))
             return fi_error(e, FOUNDRY_CORRUPT_MODEL, "Partial downloads cannot be loaded");
         *out = realpath(id, NULL);
         return *out ? FOUNDRY_OK : fi_error(e, FOUNDRY_IO_ERROR, "Cannot resolve model path");
@@ -196,37 +200,47 @@ foundry_status foundry_registry_list(char **out, foundry_error *e) {
     cJSON_Delete(doc);
     return s;
 }
-static foundry_status copy_weight(const char *source, const char *hash, char **out,
-                                  foundry_error *e) {
+static foundry_status store_weight(const char *source, const char *name, const char *hash,
+                                  bool copy, char **out, foundry_error *e) {
     char *home = registry_home();
     if (!home)
         return fi_error(e, FOUNDRY_INVALID_CONFIG, "Set FOUNDRY_HOME or HOME");
-    char *dir = fi_join(home, "artifacts");
+    char *model = fi_join(home, name);
     free(home);
+    char *dir = model ? fi_join(model, "weights") : NULL;
+    free(model);
     if (!dir)
         return FOUNDRY_OUT_OF_MEMORY;
     if (mkdirs(dir)) {
         free(dir);
-        return fi_error(e, FOUNDRY_IO_ERROR, "Cannot create artifact directory");
+        return fi_error(e, FOUNDRY_IO_ERROR, "Cannot create model weights directory");
     }
-    char filename[80];
-    snprintf(filename, sizeof filename, "%s.gguf", hash);
-    char *dest = fi_join(dir, filename);
+    char *absolute_dir = realpath(dir, NULL);
     free(dir);
+    if (!absolute_dir)
+        return fi_error(e, FOUNDRY_IO_ERROR, "Cannot resolve model weights directory");
+    char filename[80];
+    snprintf(filename, sizeof filename, "sha256-%s", hash);
+    char *dest = fi_join(absolute_dir, filename);
+    free(absolute_dir);
     if (!dest)
         return FOUNDRY_OUT_OF_MEMORY;
-    if (access(dest, F_OK) == 0) {
+    struct stat st;
+    if (lstat(dest, &st) == 0 && !S_ISLNK(st.st_mode)) {
+        if (!S_ISREG(st.st_mode)) {
+            free(dest);
+            return fi_error(e, FOUNDRY_IO_ERROR, "Weights destination is not a regular file");
+        }
         char actual[65];
         foundry_status s = foundry_sha256_file(dest, actual, e);
         if (!s && strcmp(actual, hash))
-            s = fi_error(e, FOUNDRY_CORRUPT_MODEL, "Existing copied artifact hash does not match");
+            s = fi_error(e, FOUNDRY_CORRUPT_MODEL, "Existing saved weights hash does not match");
         if (s) {
             free(dest);
             return s;
         }
-        *out = realpath(dest, NULL);
-        free(dest);
-        return *out ? FOUNDRY_OK : FOUNDRY_IO_ERROR;
+        *out = dest;
+        return FOUNDRY_OK;
     }
     char *tmp = malloc(strlen(dest) + 16);
     if (!tmp) {
@@ -235,6 +249,31 @@ static foundry_status copy_weight(const char *source, const char *hash, char **o
     }
     sprintf(tmp, "%s.tmp-XXXXXX", dest);
     int fd = mkstemp(tmp);
+    if (!copy) {
+        char *absolute_source = realpath(source, NULL);
+        bool ok = fd >= 0 && absolute_source;
+        if (fd >= 0 && close(fd))
+            ok = false;
+        if (fd >= 0 && unlink(tmp))
+            ok = false;
+        if (ok && symlink(absolute_source, tmp))
+            ok = false;
+        char actual[65];
+        if (ok && (foundry_sha256_file(tmp, actual, e) || strcmp(actual, hash)))
+            ok = false;
+        if (ok && rename(tmp, dest))
+            ok = false;
+        if (!ok)
+            unlink(tmp);
+        free(absolute_source);
+        free(tmp);
+        if (!ok) {
+            free(dest);
+            return fi_error(e, FOUNDRY_IO_ERROR, "Cannot create and verify weight reference");
+        }
+        *out = dest;
+        return FOUNDRY_OK;
+    }
     FILE *in = fopen(source, "rb");
     bool ok = fd >= 0 && in;
     unsigned char *buffer = malloc(1024 * 1024);
@@ -276,11 +315,10 @@ static foundry_status copy_weight(const char *source, const char *hash, char **o
     free(tmp);
     if (!ok) {
         free(dest);
-        return fi_error(e, FOUNDRY_IO_ERROR, "Cannot copy and verify weight artifact");
+        return fi_error(e, FOUNDRY_IO_ERROR, "Cannot copy and verify model weights");
     }
-    *out = realpath(dest, NULL);
-    free(dest);
-    return *out ? FOUNDRY_OK : FOUNDRY_IO_ERROR;
+    *out = dest;
+    return FOUNDRY_OK;
 }
 static foundry_status register_model(const char *path, const char *name, bool copy,
                                      cJSON *provenance, char **out, foundry_error *e) {
@@ -298,15 +336,6 @@ static foundry_status register_model(const char *path, const char *name, bool co
     char hash[65];
     s = foundry_sha256_file(path, hash, e);
     char *absolute = NULL;
-    if (!s) {
-        if (copy)
-            s = copy_weight(path, hash, &absolute, e);
-        else {
-            absolute = realpath(path, NULL);
-            if (!absolute)
-                s = fi_error(e, FOUNDRY_NOT_FOUND, "Cannot resolve import path");
-        }
-    }
     if (s) {
         cJSON_Delete(inspection);
         return s;
@@ -341,6 +370,8 @@ static foundry_status register_model(const char *path, const char *name, bool co
     cJSON *doc = cJSON_CreateObject();
     if (!doc || !record)
         s = fi_error(e, FOUNDRY_OUT_OF_MEMORY, "Cannot allocate import record");
+    if (!s)
+        s = store_weight(path, name, hash, copy, &absolute, e);
     if (!s) {
         time_t now = time(NULL);
         struct tm utc;
@@ -353,6 +384,7 @@ static foundry_status register_model(const char *path, const char *name, bool co
         cJSON_AddStringToObject(doc, "sha256", hash);
         cJSON_AddStringToObject(doc, "mode", copy ? "copy" : "reference");
         cJSON_AddStringToObject(doc, "imported_at", stamp);
+        cJSON_ReplaceItemInObjectCaseSensitive(inspection, "path", cJSON_CreateString(absolute));
         cJSON_AddItemToObject(doc, "inspection", inspection);
         inspection = NULL;
         if (provenance)
@@ -377,7 +409,7 @@ static foundry_status register_model(const char *path, const char *name, bool co
 }
 foundry_status foundry_import_gguf(const char *path, const char *name, bool copy, char **out,
                                    foundry_error *e) {
-    if (!path || strstr(path, ".partial"))
+    if (!path || partial_path(path))
         return fi_error(e, FOUNDRY_INVALID_CONFIG, "A complete GGUF file is required");
     return register_model(path, name, copy, NULL, out, e);
 }

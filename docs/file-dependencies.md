@@ -333,6 +333,7 @@ flowchart LR
   f30 --> f54
   f30 --> f56
   f30 --> f58
+  f31 --> f38
   f31 --> f58
   f34 --> f56
   f36 --> f17
@@ -356,10 +357,12 @@ flowchart LR
   f43 --> f39
   f46 --> f6
   f46 --> f9
+  f46 --> f14
   f46 --> f29
   f46 --> f32
   f46 --> f33
   f46 --> f34
+  f46 --> f38
   f46 --> f45
   f46 --> f53
   f46 --> f54
@@ -397,7 +400,7 @@ executables, configuration, licenses, and discovery-based files may be entry poi
 | `CODE_OF_CONDUCT.md` | 1 | 0 |
 | `CONTRIBUTING.md` | 1 | 10 |
 | `LICENSE` | 3 | 0 |
-| `README.md` | 0 | 32 |
+| `README.md` | 1 | 32 |
 | `SECURITY.md` | 2 | 0 |
 | `THIRD_PARTY_NOTICES.md` | 2 | 1 |
 | `cinder-diagnostics.command` | 3 | 5 |
@@ -414,14 +417,14 @@ executables, configuration, licenses, and discovery-based files may be entry poi
 | `docs/assets/logo.svg` | 1 | 0 |
 | `docs/backend-revision.txt` | 5 | 0 |
 | `docs/benchmarking.md` | 3 | 4 |
-| `docs/cli.md` | 1 | 1 |
+| `docs/cli.md` | 1 | 2 |
 | `docs/compatibility.md` | 4 | 0 |
 | `docs/decisions/0001-runtime.md` | 2 | 0 |
 | `docs/environment.md` | 3 | 1 |
 | `docs/file-dependencies.md` | 6 | 0 |
 | `docs/gui.md` | 1 | 3 |
 | `docs/installation.md` | 2 | 6 |
-| `docs/models.md` | 1 | 0 |
+| `docs/models.md` | 3 | 0 |
 | `docs/releasing.md` | 4 | 1 |
 | `docs/repository-cleanup.md` | 2 | 6 |
 | `docs/roadmap.md` | 1 | 0 |
@@ -429,7 +432,7 @@ executables, configuration, licenses, and discovery-based files may be entry poi
 | `docs/validation.md` | 1 | 2 |
 | `examples/basic.c` | 2 | 1 |
 | `include/foundry/foundry.h` | 11 | 0 |
-| `llm-foundry-development-plan.md` | 2 | 20 |
+| `llm-foundry-development-plan.md` | 2 | 22 |
 | `packaging/Info.plist.in` | 1 | 0 |
 | `packaging/cinder-foundry.svg` | 1 | 0 |
 | `packaging/io.github.cinderfoundry.desktop.desktop` | 1 | 0 |

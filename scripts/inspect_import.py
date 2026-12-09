@@ -6,7 +6,7 @@ from verify_assets import verify
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--foundry', default='build/release/foundry')
 p.add_argument('--manifest', default='metadata/manifest.json')
-p.add_argument('--weights-root', default='.')
+p.add_argument('--weights-root', default='model/smollm2/weights')
 p.add_argument('--metadata-root', default='metadata')
 p.add_argument('--name', default='smollm2')
 a = p.parse_args()

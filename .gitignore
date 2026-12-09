@@ -2,6 +2,7 @@
 /sha256-*
 /metadata/
 /models/
+/model/
 /build*/
 /.venv/
 /benchmarks/runs/

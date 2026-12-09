@@ -99,10 +99,10 @@ For the assets described in the development plan:
 
 ```sh
 # Optional: keep all development imports inside this ignored project directory.
-export FOUNDRY_HOME="$PWD/models/registry"
+export FOUNDRY_HOME="$PWD/model"
 
 ./build/release/foundry import ollama \
-  --manifest metadata/manifest.json --weights-root . --metadata-root metadata \
+  --manifest metadata/manifest.json --weights-root model/smollm2/weights --metadata-root metadata \
   --name smollm2
 ./build/release/foundry inspect smollm2 --json
 ./build/release/foundry plan smollm2 --context 2048
@@ -112,11 +112,13 @@ For another complete local GGUF file:
 
 ```sh
 ./build/release/foundry import gguf --path '/path/to/model.gguf' --name my-model
-# Add --copy to keep an independently verified copy in the registry's artifact store.
+# Weights are saved to "$FOUNDRY_HOME/my-model/weights/" by default.
+# Use --reference to retain external weights and save a link instead.
 ```
 
-Reference imports preserve the original file and require it to remain at that
-path. Inspecting a file is not proof that the compute backend supports it.
+Saved imports remain usable after the input file is removed. Explicit reference
+imports require the source to remain at its original path. Inspecting a file is
+not proof that the compute backend supports it.
 See [models and provenance](docs/models.md) and the [compatibility matrix](docs/compatibility.md).
 
 ## Generate and chat

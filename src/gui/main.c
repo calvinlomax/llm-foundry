@@ -435,6 +435,7 @@ static void chosen(GObject *source, GAsyncResult *result, gpointer data) {
             g_free(j->path);
             j->path = path;
             j->name = g_strdup(entry(a->name));
+            j->copy = TRUE;
             j->weights_root = g_strdup(entry(a->weights));
             j->metadata_root = g_strdup(entry(a->metadata));
             submit(a, j);
@@ -882,7 +883,7 @@ static void activate(GtkApplication *app, gpointer data) {
     a->name = input(imports, "Registry name", "smollm2");
     gtk_entry_set_placeholder_text(GTK_ENTRY(a->name), "A short name for your model");
     a->import_gguf = button(imports, "Import GGUF…", G_CALLBACK(import_model), a);
-    a->weights = input(imports, "Ollama weights directory", ".");
+    a->weights = input(imports, "Ollama weights directory", "model/smollm2/weights");
     a->metadata = input(imports, "Ollama metadata directory", "metadata");
     gtk_entry_set_placeholder_text(GTK_ENTRY(a->weights), "/path/to/model/blobs");
     gtk_entry_set_placeholder_text(GTK_ENTRY(a->metadata), "/path/to/copied/metadata");
@@ -890,9 +891,9 @@ static void activate(GtkApplication *app, gpointer data) {
     gtk_widget_set_tooltip_text(a->metadata, "Ollama only: folder containing the manifest's config, template, license and parameter blobs.");
     a->import_ollama = button(imports, "Import Ollama…", G_CALLBACK(import_model), a);
     gtk_widget_set_tooltip_text(a->import_ollama,
-        "Select manifest.json, then click Import to verify and register the model.");
+        "Select manifest.json to verify and save the model in its weights folder.");
     gtk_widget_set_tooltip_text(a->import_gguf,
-        "Select a local GGUF file, then click Import to verify and register the model.");
+        "Select a local GGUF file to verify and save it in the model's weights folder.");
 
     GtkWidget *settings = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
     a->settings_section = gtk_expander_new("Generation settings");

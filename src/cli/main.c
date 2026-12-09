@@ -34,9 +34,9 @@ static void *watch_signal(void *data) {
 static void help(void) {
     puts("Cinder Foundry " FOUNDRY_VERSION " — offline C17 inference\n"
          "Usage: foundry COMMAND [MODEL | --model PATH] [OPTIONS]\n\n"
-         "  import gguf --path FILE --name ID [--copy]\n"
+         "  import gguf --path FILE --name ID [--copy|--reference]\n"
          "  import ollama --manifest FILE --weights-root DIR --metadata-root DIR --name ID "
-         "[--copy]\n"
+         "[--copy|--reference]\n"
          "  list [--json]                  List registered local models\n"
          "  inspect MODEL [--json]         Inspect GGUF metadata and tensors\n"
          "  plan MODEL [--context N]       Show advisory memory requirements\n"
@@ -53,7 +53,8 @@ static void help(void) {
          "Raw completion is the run default. --chat renders the embedded template.\n"
          "CPU is the default placement. Positive GPU layers require a GPU build.\n"
          "Text uses stdout; errors, backend logs and run metrics use stderr.\n"
-         "Import references weights by default; --copy preserves a registry copy.\n"
+         "Imports save weights under <FOUNDRY_HOME>/<name>/weights/ by default.\n"
+         "--reference stores a link there instead; its source must remain available.\n"
          "Tuning: python3 scripts/tune.py --help (optional development tool).");
 }
 static int error_exit(foundry_status s, const foundry_error *e) {
@@ -249,7 +250,7 @@ int main(int argc, char **argv) {
     }
     const char *id = NULL, *prompt = NULL, *prompt_file = NULL, *manifest = NULL, *weights = ".",
                *metadata = "metadata", *name = NULL, *path = NULL, *system = NULL, *format = NULL;
-    bool metrics = false, chat_format = false, copy = false;
+    bool metrics = false, chat_format = false, copy = true;
     uint32_t repetitions = 7, warmups = 2;
     foundry_config c = foundry_config_default();
     int start = 2;
@@ -282,6 +283,10 @@ int main(int argc, char **argv) {
         }
         if (!strcmp(a, "--copy")) {
             copy = true;
+            continue;
+        }
+        if (!strcmp(a, "--reference")) {
+            copy = false;
             continue;
         }
         if (a[0] != '-') {

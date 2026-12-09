@@ -16,7 +16,9 @@ Python runtime, server, WebView, or browser.
 5. Choose **Load**. Wait for Ready before sending a prompt.
 6. Enter text in the multiline prompt box and choose **Send**, or press Return. Shift+Return inserts a new line (Ctrl+Return also sends).
 
-Imports use reference mode. The CLI also exposes copy mode. **Refresh library**
+Imports save verified weights in `<FOUNDRY_HOME>/<name>/weights/`. With the
+repository launcher this is `model/<name>/weights/`. The CLI also exposes an
+explicit reference mode for external weights. **Refresh library**
 updates the model picker. You can enter a local file path directly in the model
 field. **Unload** releases weights and retains the conversation for Copy or Export until
 the next Load or New Chat. Import and inspection run on the worker thread,
@@ -105,7 +107,8 @@ root; you can also double-click that file to run it in Terminal. It contains the
 old launch pipeline: dependency setup, asset verification, build, CTest, import,
 inspection, memory planning, tokenization, raw/chat inference, environment capture,
 benchmarking, and the 300-second tuning search. It does not open another GUI.
-Builds use `build/diagnostics`, imports use `models/diagnostics-registry`, and logs,
+Builds use `build/diagnostics`, imports use `model/diagnostics-registry` with
+references to the existing weights, and logs,
 inspection, environment, and benchmark results go to a timestamped directory under
 `benchmarks/runs`. Tuning profiles remain under `profiles/local`. The popup retains
 the latest 2,000 lines; the complete output is saved in `diagnostics.log`.

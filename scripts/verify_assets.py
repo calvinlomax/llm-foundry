@@ -42,7 +42,7 @@ def verify(manifest_path, weights_root, metadata_root):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--manifest', default='metadata/manifest.json')
-    p.add_argument('--weights-root', default='.')
+    p.add_argument('--weights-root', default='model/smollm2/weights')
     p.add_argument('--metadata-root', default='metadata')
     args = p.parse_args()
     print(json.dumps(verify(args.manifest, args.weights_root, args.metadata_root), indent=2))

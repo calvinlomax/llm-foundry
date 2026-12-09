@@ -91,6 +91,8 @@ foundry_status foundry_inspect(const char *path_or_id, foundry_model_info *, cha
 foundry_status foundry_plan(const char *path_or_id, const foundry_config *, char **json,
                             foundry_error *);
 /* Registry defaults to $FOUNDRY_HOME or $HOME/.local/share/cinder-foundry.
+ * Weights are stored at <home>/<name>/weights/sha256-<digest>.
+ * copy=true saves verified bytes; copy=false saves a link to the source.
  * Returned strings are owned. Imports verify SHA-256 and commit atomically. */
 foundry_status foundry_resolve(const char *path_or_id, char **path, foundry_error *);
 foundry_status foundry_registry_list(char **json, foundry_error *);

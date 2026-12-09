@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-09
+
+- Save CLI and GUI imports under `<FOUNDRY_HOME>/<name>/weights/` by default.
+  Explicit `--reference` imports retain external weights through a managed link.
+- Move repository-local SmolLM2 and staged Gemma weights to `model/<name>/weights/`,
+  update the registry and diagnostics, and retain compatibility with older local
+  registry and import-source paths.
+
 ## 0.1.0-dev — 2026-09-09
 
 Initial development preview based on the LLM Foundry implementation plan.

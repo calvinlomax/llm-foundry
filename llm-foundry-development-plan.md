@@ -1,5 +1,11 @@
 # LLM Foundry development plan
 
+The model storage layout was updated on 2026-12-09. Current repository weights
+live under `model/<name>/weights/`; see [model storage](docs/models.md) and the
+[README import commands](README.md#import-and-inspect). Original setup examples
+below describe the starting layout. Existing `models/smollm2/` aliases remain
+available, but the former root-level weight file has moved.
+
 Build a local inference framework with a C API, a terminal interface, a required C-native inference GUI written entirely in C17, explicit model compatibility, and hardware-specific tuning. Start with the SmolLM2 files already copied into `~/Desktop/llm-foundry`. Establish correct inference and reproducible measurements before attempting custom compute kernels.
 
 This is an implementation runbook, not an already implemented framework. The setup and baseline commands below use existing tools. Commands invoking `foundry` are acceptance targets that become runnable only after the stated implementation stage. Run the stages in order. No command in this document has been executed on your Mac, and no speedup has been measured there.

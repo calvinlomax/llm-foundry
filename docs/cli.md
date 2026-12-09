@@ -5,8 +5,8 @@ Run `foundry --help` for the executable's current syntax. Examples below assume
 
 | Command | Behavior |
 | --- | --- |
-| `foundry import gguf --path FILE --name ID [--copy]` | Verify/inspect and register a complete single-file GGUF |
-| `foundry import ollama --manifest FILE --weights-root DIR --metadata-root DIR --name ID [--copy]` | Verify all manifest layers; preserve source metadata |
+| `foundry import gguf --path FILE --name ID [--copy\|--reference]` | Verify/inspect and save a complete single-file GGUF |
+| `foundry import ollama --manifest FILE --weights-root DIR --metadata-root DIR --name ID [--copy\|--reference]` | Verify all manifest layers; save weights and preserve source metadata |
 | `foundry list --json` | JSON object with a `models` array |
 | `foundry inspect MODEL --json` | Structural metadata, SHA-256, tensor inventory; potentially large JSON |
 | `foundry plan MODEL --context 2048` | Advisory JSON estimate, uncertainty, requested placement |
@@ -16,6 +16,11 @@ Run `foundry --help` for the executable's current syntax. Examples below assume
 | `foundry bench MODEL --warmups 2 --repetitions 7` | Loaded weights, full fresh-KV requests; JSON samples |
 | `foundry backends --json` | Pinned backend version and discoverable capabilities |
 | `foundry version` | Foundry version and C ABI |
+
+Imports save verified weights under `$FOUNDRY_HOME/<name>/weights/` by default.
+Use `--reference` to save a link in that folder instead of copying external bytes;
+the external source must remain available. See [model storage](models.md) for the
+default home directory and legacy registry compatibility.
 
 A model can be an ID, positional file path, or `--model PATH`. Quote paths and
 prompts containing spaces. `--prompt-file FILE` accepts UTF-8 text up to 16 MiB;
