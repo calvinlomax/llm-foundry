@@ -1,5 +1,8 @@
 # Architecture
 
+See the generated [file dependency map](file-dependencies.md) for direct includes,
+imports, build inputs, and documentation references.
+
 ```mermaid
 flowchart TB
   CLI[C17 CLI] --> API[Public Foundry C API]

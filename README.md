@@ -155,6 +155,7 @@ speedup by themselves. Read [benchmark methodology](docs/benchmarking.md).
 ## Project documentation
 
 [Architecture](docs/architecture.md) · [Installation](docs/installation.md) ·
+[File dependencies](docs/file-dependencies.md) · [Repository audit](docs/repository-cleanup.md) ·
 [Model compatibility](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) ·
 [Development](CONTRIBUTING.md) · [Security](SECURITY.md) ·
 [Release checklist](docs/releasing.md) · [Changelog](CHANGELOG.md)
